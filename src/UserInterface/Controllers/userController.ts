@@ -4,9 +4,84 @@ import { UserService } from "../../ApplicationServices/userService";
 
 const userService = new UserService(MongoUserRepository);
 
+const toUserResponse = (user: {
+  id: number | undefined;
+  name: string;
+  favorites: string[];
+}) => ({
+  id: user.id,
+  name: user.name,
+  favorites: user.favorites,
+});
+
 export class UserController {
   static async getAll(ctx: Context) {
     ctx.body = await userService.listUsers();
+  }
+
+  static async getById(ctx: Context) {
+    const { id } = ctx.params as { id: string };
+    const numericId = Number(id);
+
+    try {
+      const user = await userService.getUserById(numericId);
+      ctx.status = 200;
+      ctx.body = toUserResponse(user);
+    } catch (err: any) {
+      if (err && typeof err.status === "number") {
+        ctx.status = err.status;
+        ctx.body = { error: err.message };
+      } else {
+        ctx.status = 500;
+        ctx.body = { error: "Internal server error" };
+        // eslint-disable-next-line no-console
+        console.error(err);
+      }
+    }
+  }
+
+  static async updateFavorites(ctx: Context) {
+    const { id } = ctx.params as { id: string };
+    const numericId = Number(id);
+    const body = (ctx.request.body ?? {}) as { favorites?: unknown };
+
+    if (!Array.isArray(body.favorites)) {
+      ctx.status = 400;
+      ctx.body = { error: "favorites must be an array of strings" };
+      return;
+    }
+
+    const normalizedFavorites = body.favorites.map((value) =>
+      typeof value === "string" ? value.trim() : value
+    );
+    const hasInvalid = normalizedFavorites.some(
+      (value) => typeof value !== "string" || value.length === 0
+    );
+
+    if (hasInvalid) {
+      ctx.status = 400;
+      ctx.body = { error: "favorites must contain only non-empty strings" };
+      return;
+    }
+
+    try {
+      const user = await userService.updateUserFavorites(
+        numericId,
+        normalizedFavorites
+      );
+      ctx.status = 200;
+      ctx.body = toUserResponse(user);
+    } catch (err: any) {
+      if (err && typeof err.status === "number") {
+        ctx.status = err.status;
+        ctx.body = { error: err.message };
+      } else {
+        ctx.status = 500;
+        ctx.body = { error: "Internal server error" };
+        // eslint-disable-next-line no-console
+        console.error(err);
+      }
+    }
   }
 
   static async create(ctx: Context) {

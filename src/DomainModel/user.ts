@@ -3,6 +3,6 @@ export class User {
     public id: number | undefined,
     public name: string,
     public email: string,
-    public favorites: number[]
+    public favorites: string[]
   ) {}
 }
