@@ -1,7 +1,8 @@
 import { Context } from "koa";
+import { MongoUserRepository } from "../../Infrastructure/Repositories/mongoUserRepository";
 import { UserService } from "../../ApplicationServices/userService";
 
-const userService = new UserService();
+const userService = new UserService(MongoUserRepository);
 
 export class UserController {
   static async getAll(ctx: Context) {

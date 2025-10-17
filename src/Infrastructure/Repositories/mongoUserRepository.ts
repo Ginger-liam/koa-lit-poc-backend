@@ -1,7 +1,7 @@
 import { User } from "../../DomainModel/user";
 import { UserModel } from "../Database/Models/userSchema";
 
-export const userRepository = {
+export const MongoUserRepository = {
   async getAll(): Promise<User[]> {
     const docs = await UserModel.find();
     return docs.map((d) => new User(d.id, d.name, d.email, d.favorites));
