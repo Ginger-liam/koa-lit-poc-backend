@@ -1,6 +1,6 @@
 export class Vkm {
   constructor(
-    public readonly id: number,
+    public readonly id: string | undefined,
     public readonly name: string,
     public readonly shortdescription: string,
     public readonly description: string,
